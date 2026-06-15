@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghost Card — The Debit Card That Knows Where It Is</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a14;
+  --card-bg: #12122a;
+  --card-bg2: #0f0f22;
+  --primary: #6366f1;
+  --primary-light: #818cf8;
+  --primary-dim: rgba(99,102,241,0.15);
+  --gold: #fbbf24;
+  --green: #22c55e;
+  --red: #ef4444;
+  --red-dim: rgba(239,68,68,0.12);
+  --white: #ffffff;
+  --muted: #94a3b8;
+  --border: rgba(99,102,241,0.18);
+  --serif: 'Playfair Display', Georgia, serif;
+  --mono: 'DM Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--sans);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+
+/* ══════════════════════════════════════════
+   NAV
+══════════════════════════════════════════ */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 0 5%;
+  height: 72px;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: background 0.4s, backdrop-filter 0.4s, border-color 0.4s;
+  border-bottom: 1px solid transparent;
+}
+nav.scrolled {
+  background: rgba(10,10,20,0.92);
+  backdrop-filter: blur(20px);
+  border-color: var(--border);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: -0.02em;
+}
+.nav-logo span { font-size: 1.5rem; }
+.nav-links {
+  display: flex; gap: 2rem;
+  list-style: none;
+}
+.nav-links a {
+  text-decoration: none;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--white); }
+.btn-nav {
+  background: var(--primary);
+  color: var(--white);
+  border: none;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 20px rgba(99,102,241,0.45);
+  transition: box-shadow 0.3s, transform 0.2s;
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+.btn-nav:hover { box-shadow: 0 0 35px rgba(99,102,241,0.7); transform: translateY(-1px); }
+
+.hamburger {
+  display: none;
+  flex-direction: column; gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+}
+.hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: var(--white);
+  border-radius: 2px;
+  transition: all 0.3s;
+}
+.mobile-menu {
+  display: none;
+  position: fixed; top: 72px; left: 0; right: 0;
+  background: rgba(10,10,20,0.97);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 1.5rem 5%;
+  z-index: 999;
+  flex-direction: column; gap: 1rem;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  color: var(--muted); text-decoration: none;
+  font-size: 1rem; font-weight: 500;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  transition: color 0.2s;
+}
+.mobile-menu a:hover { color: var(--white); }
+
+/* ══════════════════════════════════════════
+   HERO
+══════════════════════════════════════════ */
+#hero {
+  min-height: 100vh;
+  display: flex; align-items: center;
+  padding: 0 5%;
+  padding-top: 72px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 60% 40%, rgba(99,102,241,0.12) 0%, transparent 60%),
+              radial-gradient(ellipse 50% 40% at 20% 70%, rgba(129,60,200,0.1) 0%, transparent 50%),
+              var(--bg);
+}
+#particles-canvas {
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+.hero-content {
+  position: relative; z-index: 2;
+  flex: 1; max-width: 580px;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--primary-dim);
+  border: 1px solid rgba(99,102,241,0.3);
+  border-radius: 100px;
+  padding: 6px 14px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--primary-light);
+  margin-bottom: 1.5rem;
+  letter-spacing: 0.04em;
+}
+.hero-badge::before { content: '●'; color: var(--green); font-size: 0.6rem; }
+h1.hero-title {
+  font-family: var(--serif);
+  font-size: clamp(2.4rem, 5.5vw, 4rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.25rem;
+  background: linear-gradient(135deg, #fff 40%, #818cf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-family: var(--sans);
+  font-size: 1.05rem;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 2.2rem;
+  max-width: 460px;
+}
+.hero-buttons {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.btn-primary {
+  background: var(--primary);
+  color: var(--white);
+  border: none;
+  padding: 14px 28px;
+  border-radius: 10px;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(99,102,241,0.5);
+  transition: all 0.3s;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-primary:hover { box-shadow: 0 0 50px rgba(99,102,241,0.75); transform: translateY(-2px); }
+.btn-outline {
+  background: transparent;
+  color: var(--white);
+  border: 1px solid rgba(255,255,255,0.25);
+  padding: 14px 28px;
+  border-radius: 10px;
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-outline:hover { border-color: var(--primary-light); color: var(--primary-light); background: var(--primary-dim); }
+.hero-trust {
+  display: flex; gap: 18px; flex-wrap: wrap;
+}
+.trust-badge {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+.trust-badge svg { color: var(--green); }
+
+/* Phone Mockup */
+.hero-visual {
+  position: relative; z-index: 2;
+  flex: 1; display: flex; justify-content: flex-end; align-items: center;
+  padding-left: 4rem;
+}
+.phone-wrap {
+  position: relative;
+  width: 280px;
+}
+.phone-glow {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 320px; height: 500px;
+  background: radial-gradient(ellipse, rgba(99,102,241,0.25) 0%, transparent 70%);
+  pointer-events: none;
+}
+.phone-frame {
+  width: 280px;
+  background: #111;
+  border-radius: 42px;
+  border: 2px solid rgba(255,255,255,0.12);
+  box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05) inset;
+  overflow: hidden;
+  position: relative;
+}
+.phone-notch {
+  background: #111;
+  width: 100px; height: 28px;
+  margin: 10px auto 0;
+  border-radius: 0 0 18px 18px;
+  position: relative; z-index: 5;
+}
+.phone-screen {
+  background: linear-gradient(160deg, #0f0f25 0%, #0a0a18 100%);
+  padding: 1rem 1.2rem 1.5rem;
+  min-height: 500px;
+}
+.app-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 1.2rem;
+}
+.app-header-txt { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+.app-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), #a855f7);
+}
+.app-balance-label { font-family: var(--mono); font-size: 0.6rem; color: var(--muted); margin-bottom: 2px; }
+.app-balance { font-family: var(--serif); font-size: 1.8rem; font-weight: 700; color: var(--white); margin-bottom: 1.2rem; }
+
+/* Virtual Card on Phone */
+.vcard {
+  background: linear-gradient(135deg, #1a1040 0%, #0f0728 50%, #1a0a3a 100%);
+  border-radius: 16px;
+  padding: 1.1rem;
+  border: 1px solid rgba(99,102,241,0.3);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(99,102,241,0.1) inset;
+  margin-bottom: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+.vcard::before {
+  content: '';
+  position: absolute; top: -30px; right: -30px;
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99,102,241,0.3) 0%, transparent 70%);
+}
+.vcard-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem; }
+.vcard-name { font-family: var(--serif); font-size: 0.85rem; font-weight: 700; color: var(--white); }
+.vcard-ble {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.ble-ring {
+  width: 8px; height: 8px;
+  border: 1.5px solid rgba(99,102,241,0.8);
+  border-radius: 50%;
+  animation: ble-pulse 2s ease-in-out infinite;
+}
+.ble-ring:nth-child(2) { width: 14px; height: 14px; animation-delay: 0.3s; }
+.ble-ring:nth-child(3) { width: 20px; height: 20px; animation-delay: 0.6s; }
+@keyframes ble-pulse {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+.vcard-chip {
+  width: 28px; height: 20px;
+  background: linear-gradient(135deg, #d4a500 0%, #ffd700 40%, #b8860b 100%);
+  border-radius: 4px;
+  margin-bottom: 0.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.vcard-chip::after {
+  content: '';
+  position: absolute; inset: 3px;
+  border: 1px solid rgba(0,0,0,0.3);
+  border-radius: 2px;
+}
+.vcard-number { font-family: var(--mono); font-size: 0.7rem; color: rgba(255,255,255,0.7); letter-spacing: 0.15em; margin-bottom: 0.5rem; }
+.vcard-bottom { display: flex; justify-content: space-between; align-items: flex-end; }
+.vcard-exp { font-family: var(--mono); font-size: 0.55rem; color: var(--muted); }
+.vcard-exp span { display: block; font-size: 0.45rem; opacity: 0.7; margin-bottom: 1px; }
+.vcard-holder { font-family: var(--mono); font-size: 0.55rem; color: rgba(255,255,255,0.6); letter-spacing: 0.08em; }
+
+.app-actions {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px; margin-bottom: 1rem;
+}
+.app-action-btn {
+  background: rgba(99,102,241,0.1);
+  border: 1px solid rgba(99,102,241,0.2);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  color: var(--primary-light);
+  letter-spacing: 0.03em;
+}
+.app-action-btn div { font-size: 1rem; margin-bottom: 3px; }
+.app-txn-label { font-family: var(--mono); font-size: 0.55rem; color: var(--muted); margin-bottom: 6px; }
+.app-txn {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.app-txn-info { display: flex; align-items: center; gap: 7px; }
+.app-txn-icon {
+  width: 24px; height: 24px;
+  border-radius: 8px;
+  background: rgba(99,102,241,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem;
+}
+.app-txn-name { font-family: var(--mono); font-size: 0.55rem; color: var(--white); }
+.app-txn-date { font-family: var(--mono); font-size: 0.45rem; color: var(--muted); }
+.app-txn-amt { font-family: var(--mono); font-size: 0.6rem; color: var(--red); }
+.app-txn-amt.pos { color: var(--green); }
+
+/* ══════════════════════════════════════════
+   SECTION SHARED
+══════════════════════════════════════════ */
+section { padding: 120px 5%; }
+
+/* Section dividers — every section gets a visible top border */
+section + section {
+  border-top: 1px solid rgba(99,102,241,0.12);
+}
+
+.section-label {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  color: var(--primary-light);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+h2.section-title {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  margin-bottom: 1rem;
+}
+.section-sub {
+  color: var(--muted);
+  font-size: 1rem;
+  max-width: 520px;
+  line-height: 1.7;
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+.reveal-delay-5 { transition-delay: 0.5s; }
+
+/* ══════════════════════════════════════════
+   PROBLEM
+══════════════════════════════════════════ */
+#problem {
+  background: linear-gradient(180deg, #0f0810 0%, #180810 50%, #0f0810 100%);
+  text-align: center;
+}
+#problem h2 {
+  background: linear-gradient(135deg, #fff 30%, #ef4444 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 0.75rem;
+}
+#problem .section-sub { margin: 0 auto 3.5rem; }
+.problem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.problem-card {
+  background: var(--card-bg);
+  border: 1px solid rgba(239,68,68,0.22);
+  border-radius: 16px;
+  padding: 2rem;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s, box-shadow 0.3s;
+  box-shadow: 0 0 0 0 transparent;
+}
+.problem-card::after {
+  content: '';
+  position: absolute; inset: 0;
+  border-radius: 16px;
+  box-shadow: 0 0 20px rgba(239,68,68,0.1) inset;
+  pointer-events: none;
+}
+.problem-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 40px rgba(239,68,68,0.15), 0 20px 40px rgba(0,0,0,0.3);
+}
+.problem-icon { font-size: 2rem; margin-bottom: 1rem; }
+.problem-card h3 { font-family: var(--serif); font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+.problem-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+.problem-stat {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--red);
+  margin-top: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+/* ══════════════════════════════════════════
+   SOLUTION
+══════════════════════════════════════════ */
+#solution {
+  background: linear-gradient(180deg, #0c0c1f 0%, #0f0e28 50%, #0c0c1f 100%);
+  text-align: center;
+}
+#solution .section-sub { margin: 0 auto 3.5rem; }
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.feature-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2rem;
+  text-align: left;
+  transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.feature-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--primary), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.feature-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 60px rgba(99,102,241,0.12), 0 0 0 1px rgba(99,102,241,0.25);
+  border-color: rgba(99,102,241,0.35);
+}
+.feature-card:hover::before { opacity: 1; }
+.feature-emoji { font-size: 2.2rem; margin-bottom: 1.1rem; display: block; }
+.feature-card h3 { font-family: var(--serif); font-size: 1.15rem; font-weight: 700; margin-bottom: 0.6rem; }
+.feature-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.65; }
+
+/* ══════════════════════════════════════════
+   HOW IT WORKS
+══════════════════════════════════════════ */
+#how {
+  background: linear-gradient(180deg, #07101a 0%, #091520 100%);
+  text-align: center;
+}
+#how .section-sub { margin: 0 auto 4rem; }
+.steps-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  position: relative;
+}
+.steps-line {
+  position: absolute; top: 36px; left: 5%; right: 5%; height: 2px;
+  background: linear-gradient(90deg, transparent 0%, var(--primary) 30%, var(--primary-light) 70%, transparent 100%);
+  opacity: 0.35;
+  pointer-events: none;
+}
+.steps-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  position: relative;
+}
+.step {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 0.75rem;
+  padding: 0 0.5rem;
+}
+.step-circle {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--card-bg);
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem;
+  position: relative;
+  z-index: 2;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.step:hover .step-circle {
+  border-color: var(--primary);
+  box-shadow: 0 0 20px rgba(99,102,241,0.35);
+}
+.step-num {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--primary-light);
+  letter-spacing: 0.1em;
+}
+.step h3 { font-family: var(--serif); font-size: 0.95rem; font-weight: 700; }
+.step p { font-size: 0.78rem; color: var(--muted); line-height: 1.5; text-align: center; }
+
+#cards {
+  background: linear-gradient(180deg, #0e0818 0%, #130d22 50%, #0e0818 100%);
+  text-align: center;
+}
+#cards .section-sub { margin: 0 auto 3.5rem; }
+.cards-row {
+  display: flex;
+  gap: 2rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.card-variant {
+  width: 320px;
+  border-radius: 20px;
+  padding: 1.8rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), box-shadow 0.4s;
+  cursor: default;
+}
+.card-variant:hover { transform: translateY(-10px) rotateX(3deg); }
+
+/* Original */
+.card-dark {
+  background: linear-gradient(135deg, #12093a 0%, #0a062a 40%, #1a0938 100%);
+  border: 1px solid rgba(99,102,241,0.3);
+}
+.card-dark:hover { box-shadow: 0 30px 80px rgba(99,102,241,0.25), 0 0 0 1px rgba(99,102,241,0.4); }
+
+/* Metal */
+.card-metal {
+  background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 30%, #2e2e2e 60%, #1c1c1c 100%);
+  border: 1px solid rgba(200,200,200,0.2);
+}
+.card-metal::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    75deg,
+    transparent 0px, transparent 2px,
+    rgba(255,255,255,0.015) 2px, rgba(255,255,255,0.015) 4px
+  );
+}
+.card-metal:hover { box-shadow: 0 30px 80px rgba(200,200,200,0.1), 0 0 0 1px rgba(255,255,255,0.2); }
+
+/* Gold */
+.card-gold {
+  background: linear-gradient(135deg, #1a1006 0%, #0e0c04 40%, #1a1206 100%);
+  border: 1px solid rgba(251,191,36,0.3);
+}
+.card-gold:hover { box-shadow: 0 30px 80px rgba(251,191,36,0.2), 0 0 0 1px rgba(251,191,36,0.4); }
+
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.8rem; }
+.card-brand { font-family: var(--serif); font-size: 1.05rem; font-weight: 700; }
+.card-dark .card-brand { color: #a5b4fc; }
+.card-metal .card-brand { color: #d1d5db; }
+.card-gold .card-brand { color: var(--gold); }
+
+.card-ble-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.card-ble-ring {
+  border-radius: 50%;
+  border: 1.5px solid;
+  animation: ble-pulse 2s ease-in-out infinite;
+}
+.card-dark .card-ble-ring { border-color: rgba(99,102,241,0.6); }
+.card-metal .card-ble-ring { border-color: rgba(200,200,200,0.4); }
+.card-gold .card-ble-ring { border-color: rgba(251,191,36,0.5); }
+.card-ble-ring:nth-child(1) { width: 8px; height: 8px; }
+.card-ble-ring:nth-child(2) { width: 14px; height: 14px; animation-delay: 0.3s; }
+.card-ble-ring:nth-child(3) { width: 20px; height: 20px; animation-delay: 0.6s; }
+
+.card-chip-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem; }
+.card-emv {
+  width: 36px; height: 26px;
+  background: linear-gradient(135deg, #c9920b 0%, #ffd700 40%, #a07800 100%);
+  border-radius: 5px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+.card-emv::after {
+  content: '';
+  position: absolute; inset: 3px;
+  border: 1px solid rgba(0,0,0,0.25);
+  border-radius: 2px;
+}
+.card-contactless { font-size: 1rem; opacity: 0.5; }
+.card-dark .card-contactless { color: #818cf8; }
+.card-metal .card-contactless { color: #9ca3af; }
+.card-gold .card-contactless { color: var(--gold); }
+
+.card-number { font-family: var(--mono); font-size: 0.88rem; letter-spacing: 0.18em; margin-bottom: 1.2rem; opacity: 0.8; }
+.card-dark .card-number { color: rgba(165,180,252,0.8); }
+.card-metal .card-number { color: rgba(209,213,219,0.7); }
+.card-gold .card-number { color: rgba(251,191,36,0.7); }
+
+.card-footer { display: flex; justify-content: space-between; align-items: flex-end; }
+.card-exp-group { }
+.card-label { font-family: var(--mono); font-size: 0.45rem; letter-spacing: 0.1em; opacity: 0.5; display: block; margin-bottom: 2px; text-transform: uppercase; }
+.card-value { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; }
+.card-dark .card-value { color: rgba(165,180,252,0.9); }
+.card-metal .card-value { color: rgba(209,213,219,0.8); }
+.card-gold .card-value { color: rgba(251,191,36,0.9); }
+.card-tier { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.1em; opacity: 0.55; }
+.card-dark .card-tier { color: #818cf8; }
+.card-metal .card-tier { color: #9ca3af; }
+.card-gold .card-tier { color: var(--gold); }
+
+.cards-caption { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); letter-spacing: 0.03em; }
+.cards-caption span { color: var(--green); }
+
+/* ══════════════════════════════════════════
+   CARD DESIGNER
+══════════════════════════════════════════ */
+.designer-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3.5rem;
+  max-width: 1060px;
+  margin: 0 auto;
+  align-items: start;
+}
+.designer-preview { display: flex; flex-direction: column; align-items: center; }
+.preview-label {
+  font-family: var(--mono); font-size: 0.65rem;
+  letter-spacing: 0.15em; color: var(--muted);
+  margin-bottom: 1.2rem;
+}
+.preview-stage {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem;
+}
+.preview-glow {
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  filter: blur(50px);
+  opacity: 0.35;
+  transition: background 0.5s;
+  pointer-events: none;
+}
+/* The live card */
+.custom-card {
+  width: 360px;
+  border-radius: 20px;
+  padding: 1.8rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.07) inset;
+  transition: background 0.4s, box-shadow 0.4s;
+  transform-style: preserve-3d;
+  cursor: default;
+  user-select: none;
+}
+.custom-card:hover { transform: perspective(900px) rotateY(-4deg) rotateX(2deg); }
+.cc-shimmer {
+  position: absolute; inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.07) 50%, transparent 60%);
+  pointer-events: none;
+}
+.cc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.6rem; }
+.cc-brand { font-family: var(--serif); font-size: 1.05rem; font-weight: 700; transition: color 0.3s; }
+.cc-ble { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.cc-ble-ring { border-radius: 50%; border: 1.5px solid; animation: ble-pulse 2s ease-in-out infinite; transition: border-color 0.3s; }
+.cc-ble-ring.r1 { width: 8px; height: 8px; }
+.cc-ble-ring.r2 { width: 14px; height: 14px; animation-delay: 0.3s; }
+.cc-ble-ring.r3 { width: 20px; height: 20px; animation-delay: 0.6s; }
+.cc-chip-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1.4rem; }
+.cc-emv {
+  width: 38px; height: 28px;
+  background: linear-gradient(135deg, #c9920b 0%, #ffd700 40%, #a07800 100%);
+  border-radius: 5px; position: relative; overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+.cc-emv::after { content:''; position:absolute; inset:3px; border:1px solid rgba(0,0,0,0.25); border-radius:2px; }
+.cc-nfc { font-size: 1.1rem; transition: color 0.3s; opacity: 0.6; }
+.cc-number { font-family: var(--mono); font-size: 0.98rem; letter-spacing: 0.2em; margin-bottom: 1.4rem; transition: color 0.3s; }
+.cc-bottom { display: flex; justify-content: space-between; align-items: flex-end; }
+.cc-sublabel { font-family: var(--mono); font-size: 0.45rem; letter-spacing: 0.1em; opacity: 0.5; text-transform: uppercase; margin-bottom: 3px; transition: color 0.3s; }
+.cc-val { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; transition: color 0.3s; }
+.cc-edition { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.1em; opacity: 0.55; transition: color 0.3s; }
+
+/* Controls panel */
+.designer-controls { display: flex; flex-direction: column; gap: 1.8rem; }
+.ctrl-group { display: flex; flex-direction: column; gap: 0.75rem; }
+.ctrl-label {
+  font-family: var(--mono); font-size: 0.68rem;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+}
+/* Color swatches */
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+}
+.color-swatch {
+  width: 100%; aspect-ratio: 1;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  position: relative;
+}
+.color-swatch:hover { transform: scale(1.15); }
+.color-swatch.selected {
+  border-color: #fff;
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.25);
+  transform: scale(1.15);
+}
+.color-swatch[title]::after {
+  content: attr(title);
+  position: absolute; bottom: calc(100% + 6px); left: 50%;
+  transform: translateX(-50%);
+  background: rgba(10,10,20,0.92);
+  color: #fff; font-family: var(--mono); font-size: 0.58rem;
+  padding: 3px 8px; border-radius: 5px; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity 0.15s;
+}
+.color-swatch:hover::after { opacity: 1; }
+
+/* Finish buttons */
+.finish-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.finish-btn {
+  padding: 8px 18px; border-radius: 8px;
+  background: var(--card-bg); border: 1px solid var(--border);
+  color: var(--muted); font-family: var(--mono);
+  font-size: 0.72rem; letter-spacing: 0.05em;
+  cursor: pointer; transition: all 0.2s;
+}
+.finish-btn:hover { border-color: var(--primary-light); color: var(--white); }
+.finish-btn.active { background: var(--primary-dim); border-color: var(--primary); color: var(--white); }
+
+/* Text color buttons */
+.text-color-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.tc-btn {
+  padding: 8px 18px; border-radius: 8px;
+  background: var(--card-bg); border: 1px solid var(--border);
+  color: var(--muted); font-family: var(--mono);
+  font-size: 0.72rem; letter-spacing: 0.05em;
+  cursor: pointer; transition: all 0.2s;
+}
+.tc-btn:hover { border-color: var(--primary-light); color: var(--white); }
+.tc-btn.active { background: var(--primary-dim); border-color: var(--primary); color: var(--white); }
+
+/* Name input */
+.name-input {
+  width: 100%; padding: 11px 16px;
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--white);
+  font-family: var(--mono); font-size: 0.82rem; letter-spacing: 0.06em;
+  outline: none; transition: border-color 0.2s;
+}
+.name-input::placeholder { color: rgba(148,163,184,0.4); }
+.name-input:focus { border-color: var(--primary); }
+
+@media (max-width: 860px) {
+  .designer-wrap { grid-template-columns: 1fr; }
+  .custom-card { width: 100%; max-width: 360px; }
+  .color-grid { grid-template-columns: repeat(8, 1fr); }
+}
+
+/* ══════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════ */
+footer {
+  background: #060610;
+  border-top: 1px solid var(--border);
+  padding: 70px 5% 30px;
+}
+.footer-main {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr 0.8fr;
+  gap: 3rem;
+  margin-bottom: 3rem;
+}
+.footer-brand { }
+.footer-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--serif);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--white);
+  text-decoration: none;
+  margin-bottom: 0.85rem;
+}
+.footer-brand p { font-size: 0.82rem; color: var(--muted); line-height: 1.6; max-width: 240px; }
+.footer-col h4 {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 1.2rem;
+}
+.footer-col a {
+  display: block;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.83rem;
+  margin-bottom: 0.65rem;
+  transition: color 0.2s;
+}
+.footer-col a:hover { color: var(--white); }
+.footer-social { display: flex; gap: 12px; margin-top: 0.5rem; }
+.social-icon {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+.social-icon:hover { border-color: var(--primary); color: var(--primary-light); background: var(--primary-dim); }
+.footer-bottom {
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+  display: flex; flex-direction: column; gap: 0.5rem;
+}
+.footer-copy { font-family: var(--mono); font-size: 0.72rem; color: rgba(148,163,184,0.6); }
+.footer-disclaimer { font-size: 0.72rem; color: rgba(148,163,184,0.45); line-height: 1.5; max-width: 700px; }
+
+/* ══════════════════════════════════════════
+   SIDE PROGRESS DOTS
+══════════════════════════════════════════ */
+.side-dots {
+  position: fixed;
+  right: 22px; top: 50%; transform: translateY(-50%);
+  z-index: 900;
+  display: flex; flex-direction: column; gap: 14px;
+  align-items: center;
+}
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.18);
+  border: 1.5px solid rgba(255,255,255,0.15);
+  display: block;
+  position: relative;
+  transition: background 0.3s, transform 0.3s, border-color 0.3s;
+  cursor: pointer;
+}
+.dot::after {
+  content: attr(data-label);
+  position: absolute; right: calc(100% + 10px); top: 50%;
+  transform: translateY(-50%);
+  background: rgba(10,10,20,0.92);
+  border: 1px solid var(--border);
+  color: var(--white);
+  font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.08em;
+  padding: 4px 10px; border-radius: 6px;
+  white-space: nowrap;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+}
+.dot:hover::after { opacity: 1; }
+.dot:hover { transform: scale(1.3); border-color: rgba(255,255,255,0.5); }
+.dot.active {
+  background: var(--primary);
+  border-color: var(--primary-light);
+  transform: scale(1.25);
+  box-shadow: 0 0 10px rgba(99,102,241,0.6);
+}
+@media (max-width: 768px) { .side-dots { display: none; } }
+
+/* ══════════════════════════════════════════
+   SCROLL HINT
+══════════════════════════════════════════ */
+.scroll-hint {
+  position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%);
+  z-index: 800;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: 1; transition: opacity 0.6s;
+  pointer-events: none;
+}
+.scroll-hint.hidden { opacity: 0; }
+.scroll-hint span {
+  font-family: var(--mono); font-size: 0.6rem;
+  letter-spacing: 0.15em; color: rgba(255,255,255,0.3);
+  text-transform: uppercase;
+}
+.scroll-hint-line {
+  width: 1px; height: 48px;
+  background: linear-gradient(180deg, transparent, rgba(99,102,241,0.8));
+  animation: scroll-line 1.8s ease-in-out infinite;
+}
+@keyframes scroll-line {
+  0%   { transform: scaleY(0); transform-origin: top; opacity: 0; }
+  50%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
+/* ══════════════════════════════════════════
+   CHAT BUTTON
+══════════════════════════════════════════ */
+.chat-btn {
+  position: fixed; bottom: 28px; right: 28px; z-index: 999;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 30px rgba(99,102,241,0.5), 0 8px 20px rgba(0,0,0,0.3);
+  transition: all 0.3s;
+  font-size: 1.3rem;
+}
+.chat-btn:hover { box-shadow: 0 0 50px rgba(99,102,241,0.75), 0 8px 20px rgba(0,0,0,0.3); transform: scale(1.1); }
+.chat-btn::after {
+  content: '';
+  position: absolute;
+  width: 10px; height: 10px;
+  background: var(--green);
+  border-radius: 50%;
+  top: 3px; right: 3px;
+  border: 2px solid var(--bg);
+}
+
+/* ══════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════ */
+/* ══════════════════════════════════════════
+   PRICING
+══════════════════════════════════════════ */
+#pricing {
+  background: linear-gradient(180deg, #070712 0%, #0a0918 100%);
+  text-align: center;
+}
+#pricing .section-sub { margin: 0 auto 3rem; }
+.pricing-toggle {
+  display: inline-flex; align-items: center;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 100px; padding: 5px; margin-bottom: 3rem; gap: 4px;
+}
+.toggle-btn {
+  padding: 8px 22px; border-radius: 100px; border: none;
+  background: transparent; color: var(--muted);
+  font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em;
+  cursor: pointer; transition: all 0.25s;
+}
+.toggle-btn.active { background: var(--primary); color: var(--white); box-shadow: 0 0 16px rgba(99,102,241,0.4); }
+.toggle-save {
+  font-family: var(--mono); font-size: 0.62rem; color: var(--green);
+  background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.25);
+  border-radius: 100px; padding: 3px 9px; margin-left: 4px;
+}
+.pricing-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem; max-width: 1060px; margin: 0 auto 2.5rem; align-items: start;
+}
+.pricing-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 24px; padding: 2.2rem; text-align: left;
+  position: relative; transition: transform 0.3s, box-shadow 0.3s;
+}
+.pricing-card:hover { transform: translateY(-6px); }
+.pricing-card.popular {
+  border-color: var(--primary); box-shadow: 0 0 40px rgba(99,102,241,0.18);
+  background: linear-gradient(160deg, #14122e 0%, #0f0f22 100%);
+}
+.popular-badge {
+  position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  background: var(--primary); color: var(--white);
+  font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.1em;
+  padding: 5px 16px; border-radius: 100px; white-space: nowrap;
+  box-shadow: 0 0 16px rgba(99,102,241,0.5);
+}
+.pricing-tier {
+  font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--primary-light); margin-bottom: 0.5rem;
+}
+.pricing-card.gold-plan .pricing-tier { color: var(--gold); }
+.pricing-card h3 { font-family: var(--serif); font-size: 1.4rem; font-weight: 700; margin-bottom: 0.6rem; }
+.pricing-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.55; margin-bottom: 1.5rem; min-height: 48px; }
+.pricing-price { display: flex; align-items: flex-end; gap: 4px; margin-bottom: 0.3rem; }
+.price-dollar { font-family: var(--serif); font-size: 1.1rem; font-weight: 700; color: var(--muted); padding-bottom: 6px; }
+.price-amount { font-family: var(--serif); font-size: 3.2rem; font-weight: 900; line-height: 1; letter-spacing: -0.04em; }
+.pricing-card.gold-plan .price-amount { color: var(--gold); }
+.price-period { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); padding-bottom: 8px; }
+.price-annual-note { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); margin-bottom: 1.6rem; min-height: 18px; }
+.price-annual-note .save { color: var(--green); }
+.pricing-cta {
+  display: block; width: 100%; padding: 13px; border-radius: 10px;
+  font-family: var(--sans); font-size: 0.9rem; font-weight: 600;
+  text-align: center; cursor: pointer; text-decoration: none;
+  transition: all 0.3s; margin-bottom: 1.8rem; border: none;
+}
+.cta-outline { background: transparent; border: 1px solid var(--border); color: var(--white); }
+.cta-outline:hover { border-color: var(--primary-light); background: var(--primary-dim); }
+.cta-filled { background: var(--primary); color: var(--white); box-shadow: 0 0 24px rgba(99,102,241,0.4); }
+.cta-filled:hover { box-shadow: 0 0 40px rgba(99,102,241,0.65); transform: translateY(-1px); }
+.cta-gold { background: linear-gradient(135deg, #d97706, var(--gold)); color: #1a0e00; box-shadow: 0 0 24px rgba(251,191,36,0.3); }
+.cta-gold:hover { box-shadow: 0 0 40px rgba(251,191,36,0.5); transform: translateY(-1px); }
+.pricing-divider { height: 1px; background: var(--border); margin-bottom: 1.5rem; }
+.pricing-features-label { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; }
+.pricing-feature { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 0.8rem; font-size: 0.84rem; color: var(--muted); line-height: 1.4; }
+.pricing-feature .check { color: var(--green); font-size: 0.75rem; margin-top: 2px; flex-shrink: 0; }
+.pricing-feature .cross { color: rgba(148,163,184,0.3); font-size: 0.75rem; margin-top: 2px; flex-shrink: 0; }
+.pricing-feature.active { color: var(--white); }
+.feat-tag { font-family: var(--mono); font-size: 0.6rem; background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.25); color: var(--primary-light); padding: 1px 7px; border-radius: 100px; margin-left: 4px; white-space: nowrap; }
+.feat-tag.gold-tag { background: rgba(251,191,36,0.1); border-color: rgba(251,191,36,0.25); color: var(--gold); }
+.pricing-note { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); text-align: center; max-width: 600px; margin: 0 auto; line-height: 1.6; }
+.pricing-note span { color: var(--primary-light); }
+
+@media (max-width: 1024px) {
+  .features-grid { grid-template-columns: repeat(2, 1fr); }
+  .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+  .pricing-grid .pricing-card.gold-plan { grid-column: 1 / -1; max-width: 480px; margin: 0 auto; width: 100%; }
+  .footer-main { grid-template-columns: 1fr 1fr; }
+  .footer-brand { grid-column: 1/-1; }
+  .footer-col:last-child { grid-column: 1/2; }
+}
+
+@media (max-width: 900px) {
+  #hero { flex-direction: column; padding-top: 100px; text-align: center; gap: 3rem; }
+  .hero-content { max-width: 100%; }
+  .hero-sub { margin: 0 auto 2.2rem; }
+  .hero-buttons { justify-content: center; }
+  .hero-trust { justify-content: center; }
+  .hero-visual { padding-left: 0; justify-content: center; }
+  .steps-line { display: none; }
+  .steps-row { flex-direction: column; align-items: center; }
+  .step { flex-direction: row; max-width: 400px; text-align: left; gap: 1.25rem; }
+  .step p { text-align: left; }
+}
+
+@media (max-width: 768px) {
+  .nav-links, .btn-nav { display: none; }
+  .hamburger { display: flex; }
+  .features-grid { grid-template-columns: 1fr; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .pricing-grid .pricing-card.gold-plan { grid-column: 1; max-width: 100%; }
+  .cards-row { flex-direction: column; align-items: center; }
+  .card-variant { width: 100%; max-width: 340px; }
+  .footer-main { grid-template-columns: 1fr; gap: 2rem; }
+  .footer-brand { grid-column: 1; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── SIDE PROGRESS DOTS ── -->
+<nav class="side-dots" id="sideDots">
+  <a class="dot active" href="#hero"     data-label="Home"         title="Home"></a>
+  <a class="dot"        href="#problem"  data-label="The Problem"  title="The Problem"></a>
+  <a class="dot"        href="#solution" data-label="Features"     title="Features"></a>
+  <a class="dot"        href="#how"      data-label="How It Works" title="How It Works"></a>
+  <a class="dot"        href="#cards"    data-label="Card Studio"  title="Card Studio"></a>
+  <a class="dot"        href="#pricing"  data-label="Pricing"      title="Pricing"></a>
+</nav>
+
+<!-- ── SCROLL DOWN HINT ── -->
+<div class="scroll-hint" id="scrollHint">
+  <div class="scroll-hint-line"></div>
+  <span>Scroll</span>
+</div>
+
+
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <span>👻</span> Ghost Card
+  </a>
+  <ul class="nav-links">
+    <li><a href="#solution">Features</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#problem">Security</a></li>
+    <li><a href="#hero">Download</a></li>
+  </ul>
+  <a href="#hero" class="btn-nav">Get Your Card</a>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#solution" onclick="closeMenu()">Features</a>
+  <a href="#how" onclick="closeMenu()">How It Works</a>
+  <a href="#pricing" onclick="closeMenu()">Pricing</a>
+  <a href="#problem" onclick="closeMenu()">Security</a>
+  <a href="#hero" onclick="closeMenu()">Download</a>
+  <a href="#hero" class="btn-nav" style="text-align:center;margin-top:0.5rem;" onclick="closeMenu()">Get Your Card</a>
+</div>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <canvas id="particles-canvas"></canvas>
+
+  <div class="hero-content">
+    <div class="hero-badge reveal">Now Available — Free to Download</div>
+    <h1 class="hero-title reveal reveal-delay-1">Track. Protect. Control.</h1>
+    <p class="hero-sub reveal reveal-delay-2">BLE tracking, AI fraud detection, and instant freeze — all in a card that fits your wallet.</p>
+    <div class="hero-buttons reveal reveal-delay-3">
+      <a href="#" class="btn-primary">📱 Download Free App</a>
+      <a href="#" class="btn-outline">▶ Watch Demo</a>
+    </div>
+    <div class="hero-trust reveal reveal-delay-4">
+      <div class="trust-badge">
+        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+        No Monthly Fees
+      </div>
+      <div class="trust-badge">
+        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+        FDIC Insured via our banking partner
+      </div>
+    </div>
+  </div>
+
+  <!-- Phone Mockup -->
+  <div class="hero-visual reveal reveal-delay-2">
+    <div class="phone-wrap">
+      <div class="phone-glow"></div>
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="app-header">
+            <div>
+              <div class="app-header-txt">Good evening</div>
+              <div style="font-family:var(--serif);font-size:0.85rem;color:var(--white);font-weight:600;">Alex Morgan</div>
+            </div>
+            <div class="app-avatar"></div>
+          </div>
+          <div class="app-balance-label">TOTAL BALANCE</div>
+          <div class="app-balance">$2,847.50</div>
+
+          <!-- Virtual Card -->
+          <div class="vcard">
+            <div class="vcard-top">
+              <div class="vcard-name">👻 Ghost Card</div>
+              <div class="vcard-ble">
+                <div class="ble-ring"></div>
+                <div class="ble-ring"></div>
+                <div class="ble-ring"></div>
+              </div>
+            </div>
+            <div class="vcard-chip"></div>
+            <div class="vcard-number">•••• •••• •••• 4821</div>
+            <div class="vcard-bottom">
+              <div class="vcard-exp"><span>EXPIRES</span>09/29</div>
+              <div class="vcard-holder">ALEX MORGAN</div>
+            </div>
+          </div>
+
+          <div class="app-actions">
+            <div class="app-action-btn"><div>🔒</div>Freeze Card</div>
+            <div class="app-action-btn"><div>📍</div>Locate Card</div>
+            <div class="app-action-btn"><div>💸</div>Send Money</div>
+            <div class="app-action-btn"><div>🛡️</div>Safe Zones</div>
+          </div>
+
+          <div class="app-txn-label">RECENT TRANSACTIONS</div>
+          <div class="app-txn">
+            <div class="app-txn-info">
+              <div class="app-txn-icon">☕</div>
+              <div><div class="app-txn-name">Starbucks</div><div class="app-txn-date">Today, 9:14am</div></div>
+            </div>
+            <div class="app-txn-amt">-$6.45</div>
+          </div>
+          <div class="app-txn">
+            <div class="app-txn-info">
+              <div class="app-txn-icon">💰</div>
+              <div><div class="app-txn-name">Direct Deposit</div><div class="app-txn-date">Yesterday</div></div>
+            </div>
+            <div class="app-txn-amt pos">+$1,800.00</div>
+          </div>
+          <div class="app-txn">
+            <div class="app-txn-info">
+              <div class="app-txn-icon">🛒</div>
+              <div><div class="app-txn-name">Amazon</div><div class="app-txn-date">May 21</div></div>
+            </div>
+            <div class="app-txn-amt">-$34.99</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SECTION DIVIDER ── -->
+<div style="height:2px;background:linear-gradient(90deg,transparent,rgba(239,68,68,0.3),transparent);"></div>
+
+<!-- ── PROBLEM ── -->
+<section id="problem">
+  <div class="section-label reveal">01 — The Problem</div>
+  <h2 class="section-title reveal reveal-delay-1">$11 Billion Lost to Debit<br>Card Fraud Every Year.</h2>
+  <p class="section-sub reveal reveal-delay-2" style="margin:0 auto 3.5rem;">Traditional debit cards are decades-old technology dressed up with a new chip. They have no awareness of where they are or what's happening to them.</p>
+
+  <div class="problem-grid">
+    <div class="problem-card reveal reveal-delay-1">
+      <div class="problem-icon">🕵️</div>
+      <h3>No Way to Locate a Stolen Card</h3>
+      <p>Once your card leaves your hands, it's gone. There's no way to know where it is or who has it until fraudulent charges appear.</p>
+      <div class="problem-stat">↑ 42% of fraud victims never recovered funds</div>
+    </div>
+    <div class="problem-card reveal reveal-delay-2">
+      <div class="problem-icon">⏳</div>
+      <h3>Banks Take Days to Detect Fraud</h3>
+      <p>Legacy fraud detection runs on batch processing. By the time your bank flags unusual activity, thousands of dollars may already be gone.</p>
+      <div class="problem-stat">Avg. fraud detection delay: 2–3 business days</div>
+    </div>
+    <div class="problem-card reveal reveal-delay-3">
+      <div class="problem-icon">📞</div>
+      <h3>Cards Cannot Be Frozen Instantly</h3>
+      <p>To freeze a lost card, you must call a 1–800 number, wait on hold, verify your identity, and hope the representative acts fast enough.</p>
+      <div class="problem-stat">Avg. hold time: 14 minutes</div>
+    </div>
+    <div class="problem-card reveal reveal-delay-4">
+      <div class="problem-icon">📡</div>
+      <h3>No Location Awareness in Cards</h3>
+      <p>Your card has no idea where it is. It can be swiped in a foreign country while you're home on your couch, and it won't know the difference.</p>
+      <div class="problem-stat">$1.3B lost to card-present fraud in 2025</div>
+    </div>
+  </div>
+</section>
+
+<div style="height:2px;background:linear-gradient(90deg,transparent,rgba(99,102,241,0.35),transparent);"></div>
+
+<!-- ── SOLUTION ── -->
+<section id="solution">
+  <div class="section-label reveal">02 — The Solution</div>
+  <h2 class="section-title reveal reveal-delay-1">Ghost Card Fixes All of It.</h2>
+  <p class="section-sub reveal reveal-delay-2">Six powerful features working together to give you total control over your money and your card — in real time.</p>
+
+  <div class="features-grid">
+    <div class="feature-card reveal reveal-delay-1">
+      <span class="feature-emoji">📡</span>
+      <h3>BLE Chip Tracking</h3>
+      <p>Locate your card up to 300 feet via Bluetooth directly in the app. A global crowd network of Ghost Card users extends that range anywhere on Earth.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-2">
+      <span class="feature-emoji">🧠</span>
+      <h3>AI Fraud Detection</h3>
+      <p>Every transaction is analyzed by AI in milliseconds. Anything unusual — a foreign merchant, odd amount, or atypical time — triggers an instant push alert to your phone.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-3">
+      <span class="feature-emoji">🔒</span>
+      <h3>One-Tap Freeze</h3>
+      <p>Freeze or unfreeze your card instantly from the app. No bank call required, no hold music, no waiting. One tap and your card is locked in under a second.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-1">
+      <span class="feature-emoji">🛡️</span>
+      <h3>Safe Zone Geofencing</h3>
+      <p>Define trusted locations — home, work, your city — and your card automatically freezes the moment it leaves those zones. Protection that thinks for itself.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-2">
+      <span class="feature-emoji">💸</span>
+      <h3>Peer-to-Peer Transfers</h3>
+      <p>Send money instantly to other Ghost Card users at no cost. Need it now? Choose instant transfer and funds arrive in seconds, not days.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-3">
+      <span class="feature-emoji">💳</span>
+      <h3>Virtual Card</h3>
+      <p>A separate virtual card number is generated for all online shopping. If it's ever compromised, regenerate a new one instantly — without touching your physical card.</p>
+    </div>
+  </div>
+</section>
+
+<div style="height:2px;background:linear-gradient(90deg,transparent,rgba(20,184,166,0.3),transparent);"></div>
+
+<!-- ── HOW IT WORKS ── -->
+<section id="how">
+  <div class="section-label reveal">03 — Getting Started</div>
+  <h2 class="section-title reveal reveal-delay-1">Up and Running in Minutes.</h2>
+  <p class="section-sub reveal reveal-delay-2">No branches, no paperwork, no waiting rooms. Just five steps to the most intelligent debit card on the planet.</p>
+
+  <div class="steps-container reveal reveal-delay-2">
+    <div class="steps-line"></div>
+    <div class="steps-row">
+      <div class="step">
+        <div class="step-circle">📱</div>
+        <div class="step-num">STEP 01</div>
+        <h3>Download the App</h3>
+        <p>Free on iOS and Android. Sign up takes under two minutes.</p>
+      </div>
+      <div class="step">
+        <div class="step-circle">💳</div>
+        <div class="step-num">STEP 02</div>
+        <h3>Order Your Card</h3>
+        <p>Choose your card tier and confirm your shipping address.</p>
+      </div>
+      <div class="step">
+        <div class="step-circle">📶</div>
+        <div class="step-num">STEP 03</div>
+        <h3>Link &amp; Activate</h3>
+        <p>Tap your card to your phone to pair via BLE and activate.</p>
+      </div>
+      <div class="step">
+        <div class="step-circle">🛡️</div>
+        <div class="step-num">STEP 04</div>
+        <h3>Set Your Safe Zones</h3>
+        <p>Draw your trusted locations on the map — home, office, wherever.</p>
+      </div>
+      <div class="step">
+        <div class="step-circle">🚀</div>
+        <div class="step-num">STEP 05</div>
+        <h3>Full Protection Active</h3>
+        <p>You're protected. Shop, send money, and sleep easy.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div style="height:2px;background:linear-gradient(90deg,transparent,rgba(139,92,246,0.4),transparent);"></div>
+
+<!-- ── CARD DESIGNER ── -->
+<section id="cards">
+  <div class="section-label reveal">04 — Card Studio</div>
+  <h2 class="section-title reveal reveal-delay-1">Design Your Card.</h2>
+  <p class="section-sub reveal reveal-delay-2" style="margin:0 auto 3rem;">Every Ghost Card is yours to customize. Pick a color, choose your text style, and see it come to life instantly.</p>
+
+  <div class="designer-wrap reveal reveal-delay-2">
+
+    <!-- Live Preview -->
+    <div class="designer-preview">
+      <div class="preview-label">LIVE PREVIEW</div>
+      <div class="preview-stage">
+        <div class="preview-glow" id="previewGlow"></div>
+        <div class="custom-card" id="customCard">
+          <div class="cc-top">
+            <div class="cc-brand" id="ccBrand">👻 Ghost Card</div>
+            <div class="cc-ble">
+              <div class="cc-ble-ring r1"></div>
+              <div class="cc-ble-ring r2"></div>
+              <div class="cc-ble-ring r3"></div>
+            </div>
+          </div>
+          <div class="cc-chip-row">
+            <div class="cc-emv"></div>
+            <span class="cc-nfc">◎</span>
+          </div>
+          <div class="cc-number" id="ccNumber">•••• •••• •••• ????</div>
+          <div class="cc-bottom">
+            <div>
+              <div class="cc-sublabel">VALID THRU</div>
+              <div class="cc-val" id="ccExp">12/29</div>
+            </div>
+            <div>
+              <div class="cc-sublabel">CARDHOLDER</div>
+              <div class="cc-val" id="ccName">YOUR NAME</div>
+            </div>
+            <div class="cc-edition" id="ccEdition">CUSTOM</div>
+          </div>
+          <!-- shimmer overlay -->
+          <div class="cc-shimmer"></div>
+        </div>
+      </div>
+      <p class="cards-caption" style="margin-top:1.25rem;">Physical card shipped within <span>3–5 business days</span>. No hidden fees.</p>
+    </div>
+
+    <!-- Controls -->
+    <div class="designer-controls">
+
+      <!-- Color Palette -->
+      <div class="ctrl-group">
+        <div class="ctrl-label">Choose Your Color</div>
+        <div class="color-grid" id="colorGrid"></div>
+      </div>
+
+      <!-- Style / Finish -->
+      <div class="ctrl-group">
+        <div class="ctrl-label">Card Finish</div>
+        <div class="finish-row">
+          <button class="finish-btn active" data-finish="solid" onclick="setFinish(this)">Solid</button>
+          <button class="finish-btn" data-finish="gradient" onclick="setFinish(this)">Gradient</button>
+          <button class="finish-btn" data-finish="metallic" onclick="setFinish(this)">Metallic</button>
+          <button class="finish-btn" data-finish="matte" onclick="setFinish(this)">Matte</button>
+        </div>
+      </div>
+
+      <!-- Text Color -->
+      <div class="ctrl-group">
+        <div class="ctrl-label">Text Color</div>
+        <div class="text-color-row">
+          <button class="tc-btn active" data-tc="white" onclick="setTextColor(this,'#ffffff','rgba(255,255,255,0.55)')">White</button>
+          <button class="tc-btn" data-tc="black" onclick="setTextColor(this,'#111111','rgba(0,0,0,0.5)')">Black</button>
+          <button class="tc-btn" data-tc="gold" onclick="setTextColor(this,'#fbbf24','rgba(251,191,36,0.6)')">Gold</button>
+          <button class="tc-btn" data-tc="silver" onclick="setTextColor(this,'#e2e8f0','rgba(226,232,240,0.55)')">Silver</button>
+        </div>
+      </div>
+
+      <!-- Cardholder Name -->
+      <div class="ctrl-group">
+        <div class="ctrl-label">Your Name on Card</div>
+        <input type="text" id="nameInput" class="name-input" placeholder="e.g. ALEX MORGAN" maxlength="22"
+          oninput="document.getElementById('ccName').textContent = this.value.toUpperCase() || 'YOUR NAME'">
+      </div>
+
+      <!-- Edition Label -->
+      <div class="ctrl-group">
+        <div class="ctrl-label">Edition Label</div>
+        <input type="text" id="editionInput" class="name-input" placeholder="e.g. PHANTOM EDITION" maxlength="18"
+          oninput="document.getElementById('ccEdition').textContent = this.value.toUpperCase() || 'CUSTOM'">
+      </div>
+
+      <a href="#" class="btn-primary" style="display:inline-flex;margin-top:0.5rem;width:100%;justify-content:center;">
+        🛒 Order This Card
+      </a>
+      <p style="font-family:var(--mono);font-size:0.65rem;color:var(--muted);text-align:center;margin-top:0.75rem;line-height:1.5;">
+        Your design is saved automatically. Available on all plan tiers.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<div style="height:2px;background:linear-gradient(90deg,transparent,rgba(251,191,36,0.3),transparent);"></div>
+
+<!-- ── PRICING ── -->
+<section id="pricing">
+  <div class="section-label reveal">05 — Pricing</div>
+  <h2 class="section-title reveal reveal-delay-1">Simple, Honest Pricing.</h2>
+  <p class="section-sub reveal reveal-delay-2">Start free — forever. Upgrade only when you need more power. No hidden fees, no gotchas, no fine print.</p>
+
+  <!-- Monthly / Annual toggle -->
+  <div class="reveal reveal-delay-3">
+    <div class="pricing-toggle">
+      <button class="toggle-btn active" id="toggle-monthly" onclick="setPricing('monthly')">Monthly</button>
+      <button class="toggle-btn" id="toggle-annual" onclick="setPricing('annual')">Annual <span class="toggle-save">Save 20%</span></button>
+    </div>
+  </div>
+
+  <div class="pricing-grid">
+
+    <!-- FREE -->
+    <div class="pricing-card reveal reveal-delay-1">
+      <div class="pricing-tier">Starter</div>
+      <h3>Ghost Free</h3>
+      <p class="pricing-desc">Everything you need to get protected. No credit card required — just download and go.</p>
+      <div class="pricing-price">
+        <span class="price-dollar">$</span>
+        <span class="price-amount">0</span>
+        <span class="price-period">/ mo</span>
+      </div>
+      <div class="price-annual-note">&nbsp;</div>
+      <a href="#" class="pricing-cta cta-outline">Get Started Free</a>
+      <div class="pricing-divider"></div>
+      <div class="pricing-features-label">What's included</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Physical Ghost Card (Original Dark)</div>
+      <div class="pricing-feature active"><span class="check">✓</span> BLE card tracking up to 300 ft</div>
+      <div class="pricing-feature active"><span class="check">✓</span> AI fraud detection &amp; push alerts</div>
+      <div class="pricing-feature active"><span class="check">✓</span> One-tap card freeze / unfreeze</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Virtual card for online shopping</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Direct deposit (up to 2 days early)</div>
+      <div class="pricing-feature active"><span class="check">✓</span> P2P transfers (standard, free)</div>
+      <div class="pricing-feature"><span class="cross">✗</span> Safe Zone Geofencing</div>
+      <div class="pricing-feature"><span class="cross">✗</span> Global crowd network tracking</div>
+      <div class="pricing-feature"><span class="cross">✗</span> Instant P2P transfers</div>
+      <div class="pricing-feature"><span class="cross">✗</span> Premium card variants</div>
+      <div class="pricing-feature"><span class="cross">✗</span> Priority support</div>
+    </div>
+
+    <!-- PLUS — POPULAR -->
+    <div class="pricing-card popular reveal reveal-delay-2">
+      <div class="popular-badge">⚡ Most Popular</div>
+      <div class="pricing-tier">Pro</div>
+      <h3>Ghost Plus</h3>
+      <p class="pricing-desc">Full protection, smarter tracking, and instant everything. The card that never sleeps.</p>
+      <div class="pricing-price">
+        <span class="price-dollar">$</span>
+        <span class="price-amount" id="plus-price">7</span>
+        <span class="price-period">/ mo</span>
+      </div>
+      <div class="price-annual-note" id="plus-note">&nbsp;</div>
+      <a href="#" class="pricing-cta cta-filled">Get Ghost Plus</a>
+      <div class="pricing-divider"></div>
+      <div class="pricing-features-label">Everything in Free, plus</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Safe Zone Geofencing <span class="feat-tag">NEW</span></div>
+      <div class="pricing-feature active"><span class="check">✓</span> Global crowd network tracking</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Instant P2P transfers (free)</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Direct deposit up to 5 days early</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Virtual card auto-regeneration</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Transaction location history (30 days)</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Up to 3 safe zones</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Priority in-app support</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Monthly spend insights &amp; reports</div>
+      <div class="pricing-feature"><span class="cross">✗</span> Metal or Gold card variant</div>
+      <div class="pricing-feature"><span class="cross">✗</span> Unlimited safe zones</div>
+      <div class="pricing-feature"><span class="cross">✗</span> Dedicated account manager</div>
+    </div>
+
+    <!-- GOLD -->
+    <div class="pricing-card gold-plan reveal reveal-delay-3">
+      <div class="pricing-tier">Elite</div>
+      <h3>Ghost Gold</h3>
+      <p class="pricing-desc">The full Ghost Card experience with a premium metal card, unlimited zones, and white-glove support.</p>
+      <div class="pricing-price">
+        <span class="price-dollar">$</span>
+        <span class="price-amount" id="gold-price">19</span>
+        <span class="price-period">/ mo</span>
+      </div>
+      <div class="price-annual-note" id="gold-note">&nbsp;</div>
+      <a href="#" class="pricing-cta cta-gold">Get Ghost Gold</a>
+      <div class="pricing-divider"></div>
+      <div class="pricing-features-label">Everything in Plus, plus</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Gold Edition or Metal Premium card <span class="feat-tag gold-tag">EXCLUSIVE</span></div>
+      <div class="pricing-feature active"><span class="check">✓</span> Unlimited safe zones</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Transaction location history (1 year)</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Dedicated account manager</div>
+      <div class="pricing-feature active"><span class="check">✓</span> 1% cashback on all purchases</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Early access to new features</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Free instant transfers (unlimited)</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Custom card engraving</div>
+      <div class="pricing-feature active"><span class="check">✓</span> 24/7 concierge phone support</div>
+      <div class="pricing-feature active"><span class="check">✓</span> Fraud reimbursement guarantee</div>
+    </div>
+
+  </div><!-- /pricing-grid -->
+
+  <p class="pricing-note reveal">
+    <span>Instant transfers</span> from external users cost $0.99 per transfer on Free and Plus plans. All plans include FDIC-insured deposits via our banking partner. Cancel or downgrade any time — no lock-in, no cancellation fees.
+  </p>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-main">
+    <div class="footer-brand">
+      <a href="#" class="footer-logo">👻 Ghost Card</a>
+      <p>A next-generation debit card combining Bluetooth tracking and intelligent fraud protection.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a href="#solution">Features</a>
+      <a href="#how">How It Works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#problem">Security</a>
+      <a href="#hero">Download</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About</a>
+      <a href="#">Blog</a>
+      <a href="#">Careers</a>
+      <a href="#">Press</a>
+      <a href="#">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">FDIC Disclosure</a>
+      <a href="#">Cardholder Agreement</a>
+    </div>
+    <div class="footer-col">
+      <h4>Follow Us</h4>
+      <div class="footer-social">
+        <a href="#" class="social-icon" title="Twitter/X">𝕏</a>
+        <a href="#" class="social-icon" title="Instagram">📷</a>
+        <a href="#" class="social-icon" title="TikTok">♪</a>
+        <a href="#" class="social-icon" title="LinkedIn">in</a>
+      </div>
+    </div>
+  </div>
+  <div style="border-top:1px solid var(--border);padding-top:2rem;margin-bottom:2rem;display:flex;flex-wrap:wrap;gap:2rem;align-items:flex-start;">
+    <div>
+      <h3 style="font-family:var(--mono);font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--primary-light);margin-bottom:0.85rem;">Investor Contact</h3>
+      <p style="font-family:var(--sans);font-size:0.85rem;color:var(--muted);line-height:1.8;">
+        Ghost Card LLC<br>
+        Bowling Green, Kentucky<br>
+        <a href="mailto:c.boyd208@gmail.com" style="color:var(--primary-light);text-decoration:none;transition:color 0.2s;"
+          onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--primary-light)'">c.boyd208@gmail.com</a>
+      </p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 Ghost Card LLC. All rights reserved. Bowling Green, KY.</div>
+    <div class="footer-disclaimer">Ghost Card is not a bank. Banking services provided by our FDIC-insured banking partner. Ghost Card LLC is a financial technology company.</div>
+  </div>
+</footer>
+
+<!-- ── CHAT BUTTON ── -->
+<button class="chat-btn" title="Chat Support" onclick="alert('Live chat coming soon!')">💬</button>
+
+<script>
+/* ── Navbar scroll ── */
+const navbar = document.getElementById('navbar');
+const scrollHint = document.getElementById('scrollHint');
+const sections = ['hero','problem','solution','how','cards','pricing'];
+const dots = document.querySelectorAll('.dot');
+
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+
+  // Navbar
+  navbar.classList.toggle('scrolled', y > 20);
+
+  // Scroll hint
+  if (y > 80) scrollHint.classList.add('hidden');
+  else scrollHint.classList.remove('hidden');
+
+  // Side dots — find which section is most in view
+  let current = 0;
+  sections.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.5) current = i;
+  });
+  dots.forEach((d, i) => d.classList.toggle('active', i === current));
+});
+
+/* ── Mobile menu ── */
+function toggleMenu() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+function closeMenu() {
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+/* ── Scroll reveal ── */
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+// Hero elements always visible
+document.querySelectorAll('#hero .reveal').forEach(el => {
+  setTimeout(() => el.classList.add('visible'), 100);
+});
+
+/* ── Particle Canvas ── */
+const canvas = document.getElementById('particles-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const PARTICLE_COLORS = ['rgba(99,102,241,', 'rgba(129,60,200,', 'rgba(139,92,246,', 'rgba(167,139,250,'];
+
+function Particle() {
+  this.x = Math.random() * W;
+  this.y = Math.random() * H;
+  this.r = Math.random() * 2.5 + 0.5;
+  this.color = PARTICLE_COLORS[Math.floor(Math.random() * PARTICLE_COLORS.length)];
+  this.a = Math.random() * 0.5 + 0.1;
+  this.vx = (Math.random() - 0.5) * 0.25;
+  this.vy = (Math.random() - 0.5) * 0.25;
+  this.baseA = this.a;
+  this.phase = Math.random() * Math.PI * 2;
+}
+
+for (let i = 0; i < 90; i++) particles.push(new Particle());
+
+// Floating orbs
+const orbs = [
+  { x: W * 0.65, y: H * 0.35, r: 140, color: 'rgba(99,102,241,0.06)', vx: 0.15, vy: 0.08 },
+  { x: W * 0.2,  y: H * 0.7,  r: 100, color: 'rgba(168,85,247,0.05)',  vx: -0.1, vy: 0.12 },
+  { x: W * 0.8,  y: H * 0.8,  r: 80,  color: 'rgba(99,102,241,0.04)', vx: 0.08, vy: -0.1 },
+];
+
+/* ── Card Designer ── */
+const COLORS = [
+  // Blacks & Grays
+  { name:'Midnight Black',  hex:'#0a0a0a',  grad:'#1a1a1a' },
+  { name:'Graphite',        hex:'#2d2d2d',  grad:'#444'    },
+  { name:'Slate',           hex:'#475569',  grad:'#64748b' },
+  { name:'Silver',          hex:'#94a3b8',  grad:'#cbd5e1' },
+  // Whites
+  { name:'Pearl White',     hex:'#f1f5f9',  grad:'#e2e8f0' },
+  { name:'Arctic',          hex:'#e0f2fe',  grad:'#bae6fd' },
+  // Blues
+  { name:'Ocean Blue',      hex:'#1e40af',  grad:'#3b82f6' },
+  { name:'Sky Blue',        hex:'#0284c7',  grad:'#38bdf8' },
+  { name:'Navy',            hex:'#1e3a5f',  grad:'#1e40af' },
+  { name:'Cobalt',          hex:'#2563eb',  grad:'#60a5fa' },
+  // Purples / Indigos
+  { name:'Ghost Indigo',    hex:'#4338ca',  grad:'#6366f1' },
+  { name:'Deep Violet',     hex:'#5b21b6',  grad:'#8b5cf6' },
+  { name:'Lavender',        hex:'#7c3aed',  grad:'#a78bfa' },
+  { name:'Mauve',           hex:'#9333ea',  grad:'#c084fc' },
+  // Pinks & Reds
+  { name:'Hot Pink',        hex:'#db2777',  grad:'#f472b6' },
+  { name:'Crimson',         hex:'#dc2626',  grad:'#f87171' },
+  { name:'Rose',            hex:'#be185d',  grad:'#fb7185' },
+  { name:'Cherry',          hex:'#9f1239',  grad:'#e11d48' },
+  // Oranges & Yellows
+  { name:'Sunset Orange',   hex:'#c2410c',  grad:'#fb923c' },
+  { name:'Amber',           hex:'#b45309',  grad:'#fbbf24' },
+  { name:'Gold',            hex:'#a16207',  grad:'#fde047' },
+  { name:'Lemon',           hex:'#ca8a04',  grad:'#fef08a' },
+  // Greens
+  { name:'Emerald',         hex:'#065f46',  grad:'#34d399' },
+  { name:'Forest',          hex:'#14532d',  grad:'#4ade80' },
+  { name:'Mint',            hex:'#0d9488',  grad:'#2dd4bf' },
+  { name:'Lime',            hex:'#3f6212',  grad:'#a3e635' },
+  // Teals & Cyans
+  { name:'Teal',            hex:'#0f766e',  grad:'#14b8a6' },
+  { name:'Cyan',            hex:'#0e7490',  grad:'#22d3ee' },
+  // Browns / Earthy
+  { name:'Espresso',        hex:'#292524',  grad:'#57534e' },
+  { name:'Copper',          hex:'#7c2d12',  grad:'#c2410c' },
+  // Special
+  { name:'Galaxy',          hex:'#0f0c29',  grad:'#302b63',  grad2:'#24243e' },
+  { name:'Aurora',          hex:'#0a3d2e',  grad:'#1a6b4a',  grad2:'#0d5c8c' },
+];
+
+let currentColor = COLORS[10]; // Ghost Indigo default
+let currentFinish = 'solid';
+let currentTextColor = '#ffffff';
+let currentSubColor = 'rgba(255,255,255,0.55)';
+
+function buildColorGrid() {
+  const grid = document.getElementById('colorGrid');
+  COLORS.forEach((c, i) => {
+    const sw = document.createElement('div');
+    sw.className = 'color-swatch' + (i === 10 ? ' selected' : '');
+    sw.title = c.name;
+    sw.style.background = c.grad2
+      ? `linear-gradient(135deg, ${c.hex}, ${c.grad}, ${c.grad2})`
+      : `linear-gradient(135deg, ${c.hex}, ${c.grad})`;
+    sw.onclick = () => selectColor(c, sw);
+    grid.appendChild(sw);
+  });
+}
+
+function selectColor(c, swEl) {
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+  swEl.classList.add('selected');
+  currentColor = c;
+  applyCard();
+}
+
+function setFinish(btn) {
+  document.querySelectorAll('.finish-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFinish = btn.dataset.finish;
+  applyCard();
+}
+
+function setTextColor(btn, main, sub) {
+  document.querySelectorAll('.tc-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentTextColor = main;
+  currentSubColor = sub;
+  applyCard();
+}
+
+function applyCard() {
+  const card = document.getElementById('customCard');
+  const glow = document.getElementById('previewGlow');
+  const c = currentColor;
+
+  // Build background based on finish
+  let bg;
+  if (currentFinish === 'solid') {
+    bg = c.hex;
+  } else if (currentFinish === 'gradient') {
+    bg = c.grad2
+      ? `linear-gradient(135deg, ${c.hex} 0%, ${c.grad} 55%, ${c.grad2} 100%)`
+      : `linear-gradient(135deg, ${c.hex} 0%, ${c.grad} 100%)`;
+  } else if (currentFinish === 'metallic') {
+    bg = `linear-gradient(105deg, ${c.hex} 0%, ${c.grad} 35%, ${darken(c.hex,20)} 50%, ${c.grad} 65%, ${c.hex} 100%)`;
+  } else if (currentFinish === 'matte') {
+    // desaturated / flat
+    bg = `linear-gradient(160deg, ${c.hex}dd 0%, ${c.hex}aa 100%)`;
+  }
+
+  card.style.background = bg;
+  card.style.boxShadow = `0 24px 64px rgba(0,0,0,0.55), 0 0 40px ${c.hex}55, 0 0 0 1px rgba(255,255,255,0.07) inset`;
+  glow.style.background = `radial-gradient(ellipse, ${c.grad} 0%, transparent 70%)`;
+
+  // Text colors
+  const t = currentTextColor;
+  const s = currentSubColor;
+  document.getElementById('ccBrand').style.color = t;
+  document.getElementById('ccNumber').style.color = s;
+  document.getElementById('ccName').style.color = t;
+  document.getElementById('ccExp').style.color = t;
+  document.getElementById('ccEdition').style.color = s;
+  document.querySelectorAll('.cc-sublabel').forEach(el => el.style.color = s);
+  document.querySelectorAll('.cc-ble-ring').forEach(el => el.style.borderColor = t.replace(')', ',0.5)').replace('rgb','rgba'));
+  document.querySelector('.cc-nfc').style.color = t;
+
+  // Metallic shimmer
+  const shimmer = card.querySelector('.cc-shimmer');
+  shimmer.style.display = currentFinish === 'metallic' ? 'block' : 'none';
+}
+
+function darken(hex, pct) {
+  // simple darken helper
+  let r = parseInt(hex.slice(1,3),16);
+  let g = parseInt(hex.slice(3,5),16);
+  let b = parseInt(hex.slice(5,7),16);
+  r = Math.max(0, r - pct); g = Math.max(0, g - pct); b = Math.max(0, b - pct);
+  return '#' + [r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+buildColorGrid();
+applyCard();
+
+
+function setPricing(mode) {
+  const isAnnual = mode === 'annual';
+  document.getElementById('toggle-monthly').classList.toggle('active', !isAnnual);
+  document.getElementById('toggle-annual').classList.toggle('active', isAnnual);
+
+  const plusPrice  = isAnnual ? '5' : '7';
+  const goldPrice  = isAnnual ? '15' : '19';
+  const plusNote   = isAnnual ? '<span class="save">✓ Billed $60/yr — save $24</span>' : '&nbsp;';
+  const goldNote   = isAnnual ? '<span class="save">✓ Billed $180/yr — save $48</span>' : '&nbsp;';
+
+  document.getElementById('plus-price').textContent = plusPrice;
+  document.getElementById('gold-price').textContent = goldPrice;
+  document.getElementById('plus-note').innerHTML = plusNote;
+  document.getElementById('gold-note').innerHTML = goldNote;
+}
+
+let frame = 0;
+function animate() {
+  ctx.clearRect(0, 0, W, H);
+  frame++;
+
+  // Draw orbs
+  orbs.forEach(o => {
+    o.x += o.vx;
+    o.y += o.vy;
+    if (o.x < -o.r || o.x > W + o.r) o.vx *= -1;
+    if (o.y < -o.r || o.y > H + o.r) o.vy *= -1;
+    const grad = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
+    grad.addColorStop(0, o.color);
+    grad.addColorStop(1, 'transparent');
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  });
+
+  // Draw particles
+  particles.forEach((p, i) => {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < 0) p.x = W;
+    if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H;
+    if (p.y > H) p.y = 0;
+    p.a = p.baseA * (0.6 + 0.4 * Math.sin(frame * 0.02 + p.phase));
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color + p.a + ')';
+    ctx.fill();
+
+    // Draw lines between nearby particles
+    for (let j = i + 1; j < particles.length; j++) {
+      const q = particles[j];
+      const dx = p.x - q.x, dy = p.y - q.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(q.x, q.y);
+        ctx.strokeStyle = `rgba(99,102,241,${0.06 * (1 - dist / 120)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  });
+
+  requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
